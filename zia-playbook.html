@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zia Playbook · ZohoBrasil</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap');
+:root{
+  --bg:#060d1b;--sf:#0d1625;--sf2:#111e30;--sf3:#162234;
+  --bd:#1a2d45;--bd2:#243a55;--bd3:#2e4a68;
+  --blue:#3b82f6;--cyan:#06b6d4;--green:#10b981;
+  --amber:#f59e0b;--red:#ef4444;--purple:#8b5cf6;
+  --white:#f0f6ff;--muted:#7a93b3;--dim:#3a5068;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--white);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(59,130,246,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(59,130,246,.022) 1px,transparent 1px);
+  background-size:64px 64px}
+body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(59,130,246,.05),transparent)}
+
+/* TOPBAR */
+.topbar{position:sticky;top:0;z-index:100;height:52px;background:rgba(6,13,27,.92);
+  border-bottom:1px solid var(--bd);display:flex;align-items:center;
+  justify-content:space-between;padding:0 24px;backdrop-filter:blur(14px)}
+.tb-l{display:flex;align-items:center}
+.tb-acc{width:3px;height:52px;margin-left:-24px;margin-right:16px;background:var(--blue);transition:background .3s}
+.tb-brand{font-size:10px;font-weight:700;color:var(--blue);letter-spacing:3px;font-family:'DM Mono',monospace;transition:color .3s}
+.tb-r{display:flex;align-items:center;gap:10px}
+.tb-pts{font-size:12px;font-weight:700;color:var(--amber);display:none}
+.tb-rank{font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;background:var(--sf);border:1px solid var(--bd);padding:4px 10px;border-radius:20px;display:none}
+.tb-am{font-size:12px;color:var(--muted)}
+
+/* TOP NAV */
+.top-nav{display:none;border-bottom:1px solid var(--bd);background:rgba(6,13,27,.7);backdrop-filter:blur(8px)}
+.top-nav-inner{display:flex;max-width:1280px;margin:0 auto;padding:0 20px}
+.nav-btn{padding:14px 20px;border:none;background:transparent;color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s;border-bottom:2px solid transparent;letter-spacing:.3px}
+.nav-btn:hover{color:var(--white)}
+.nav-btn.active{color:var(--white);border-bottom-color:var(--blue)}
+
+/* LOGIN */
+.login-overlay{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{background:var(--sf);border:1px solid var(--bd);border-radius:24px;padding:44px 40px;width:100%;max-width:400px;text-align:center;box-shadow:0 0 60px rgba(59,130,246,.08)}
+.login-logo{width:56px;height:56px;border-radius:16px;margin:0 auto 22px;background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.25);display:flex;align-items:center;justify-content:center;font-size:26px}
+.login-title{font-size:22px;font-weight:800;margin-bottom:6px}
+.login-sub{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:28px}
+.login-input{width:100%;padding:14px 16px;background:var(--sf2);border:1px solid var(--bd);border-radius:12px;color:var(--white);font-size:14px;font-family:'Inter',sans-serif;outline:none;transition:border .2s;margin-bottom:10px}
+.login-input:focus{border-color:var(--blue)}
+.login-input::placeholder{color:var(--dim)}
+.login-btn{width:100%;padding:14px;border-radius:12px;border:none;background:linear-gradient(135deg,var(--blue),#2563eb);color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s}
+.login-btn:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px);box-shadow:0 0 20px rgba(59,130,246,.3)}
+.login-btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* PAGES */
+.page{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:28px 20px 100px}
+.page.wide{max-width:1280px}
+
+/* SECTION HEADER */
+.sec-hdr{display:flex;align-items:center;gap:10px;margin:24px 0 14px}
+.sec-bar{width:3px;height:20px;border-radius:2px}
+.sec-title{font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+.sec-pill{margin-left:auto;font-size:10px;color:var(--muted);background:var(--sf);border:1px solid var(--bd);padding:3px 10px;border-radius:20px;font-family:'DM Mono',monospace}
+
+/* CARD */
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:18px;padding:24px;
+  transition:border-color .25s,box-shadow .25s,transform .25s cubic-bezier(.34,1.56,.64,1)}
+.card:hover{border-color:var(--cc,var(--bd2));box-shadow:var(--cg,none);transform:translateY(-3px)}
+.ctitle{font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--cc,var(--muted));margin-bottom:18px}
+.cw{position:relative;width:100%;height:220px}
+
+/* GRIDS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:900px){.g2,.g3{grid-template-columns:1fr}.g4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.g4{grid-template-columns:1fr}}
+
+/* KPI */
+.kpi{background:var(--sf);border:1px solid var(--bd);border-radius:18px;padding:22px 20px 18px;
+  position:relative;overflow:hidden;cursor:default;
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1),border-color .25s,box-shadow .25s}
+.kpi:hover{transform:translateY(-5px) scale(1.02);border-color:var(--kc);box-shadow:0 0 24px var(--ks)}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--kc);transition:height .25s}
+.kpi:hover::before{height:3px}
+.kpi-shine{position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.025),transparent);pointer-events:none}
+.kpi-icon{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;margin-bottom:14px;background:rgba(255,255,255,.04);border:1px solid var(--bd)}
+.kv{font-size:26px;font-weight:900;color:var(--white);line-height:1;letter-spacing:-.5px;margin-bottom:4px}
+.kl{font-size:11px;color:var(--muted);font-weight:500}
+.kt{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;margin-top:10px;padding:3px 9px;border-radius:20px}
+.tblue{background:rgba(59,130,246,.12);color:var(--blue)}
+.tgreen{background:rgba(16,185,129,.12);color:var(--green)}
+.tamber{background:rgba(245,158,11,.12);color:var(--amber)}
+.tred{background:rgba(239,68,68,.12);color:var(--red)}
+
+/* SESSION SELECTOR */
+.sess-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px}
+@media(max-width:520px){.sess-grid{grid-template-columns:1fr}}
+.sess-btn{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:18px 20px;
+  text-align:left;cursor:pointer;position:relative;overflow:hidden;
+  transition:all .25s cubic-bezier(.34,1.56,.64,1)}
+.sess-btn::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--sb-c,var(--blue));transition:height .25s}
+.sess-btn:hover:not(.locked){transform:translateY(-3px);border-color:var(--sb-c,var(--blue));box-shadow:0 0 20px rgba(0,0,0,.3)}
+.sess-btn:hover:not(.locked)::before{height:3px}
+.sess-btn.active{border-color:var(--sb-c,var(--blue));box-shadow:0 0 16px rgba(59,130,246,.12)}
+.sess-btn.active::before{height:3px}
+.sess-btn.locked{cursor:not-allowed;opacity:.55;filter:grayscale(.5)}
+.sb-week{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--sb-c,var(--blue));margin-bottom:6px;font-family:'DM Mono',monospace}
+.sb-title{font-size:15px;font-weight:700;color:var(--white);margin-bottom:4px}
+.sb-sub{font-size:11px;color:var(--muted)}
+.sb-prog{margin-top:12px}
+.sb-prog-track{height:3px;background:var(--bd);border-radius:2px;overflow:hidden}
+.sb-prog-fill{height:100%;border-radius:2px;background:var(--sb-c,var(--blue));transition:width .8s cubic-bezier(.34,1,.64,1)}
+.sb-prog-lbl{font-size:10px;color:var(--muted);margin-bottom:5px;display:flex;justify-content:space-between}
+.lock-badge{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:600;color:var(--dim);background:var(--sf2);border:1px solid var(--bd);padding:4px 10px;border-radius:20px;margin-top:10px}
+
+/* SUB TABS */
+.tabs{display:flex;gap:4px;margin-bottom:22px;background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:5px}
+.tab-btn{flex:1;padding:9px 4px;border-radius:10px;border:none;background:transparent;color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s;letter-spacing:.3px}
+.tab-btn:hover{color:var(--white);background:rgba(255,255,255,.04)}
+.tab-btn.active{background:var(--sf2);color:var(--white);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+
+/* FEATURE CARDS */
+.feat-card{background:var(--sf);border:1px solid var(--bd);border-radius:18px;margin-bottom:10px;overflow:hidden;
+  transition:border-color .25s,box-shadow .25s,transform .25s cubic-bezier(.34,1.56,.64,1)}
+.feat-card:hover{border-color:var(--fc-c,var(--bd2));box-shadow:0 0 20px rgba(0,0,0,.3);transform:translateY(-2px)}
+.feat-card.open{border-color:var(--fc-c,var(--blue));box-shadow:0 0 14px rgba(59,130,246,.1)}
+.feat-header{display:flex;align-items:center;gap:14px;padding:18px 20px;cursor:pointer}
+.feat-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;transition:box-shadow .25s}
+.feat-card:hover .feat-dot,.feat-card.open .feat-dot{box-shadow:0 0 8px var(--fc-c)}
+.feat-name{font-size:15px;font-weight:700;color:var(--white);flex:1}
+.feat-plan{font-size:9px;font-weight:700;letter-spacing:1px;padding:3px 10px;border-radius:20px;background:var(--sf2);border:1px solid var(--bd);color:var(--muted)}
+.feat-chevron{color:var(--dim);transition:transform .25s;font-size:14px;flex-shrink:0}
+.feat-card.open .feat-chevron{transform:rotate(180deg)}
+.feat-body{display:none;border-top:1px solid var(--bd)}
+.feat-card.open .feat-body{display:block}
+.feat-section{padding:16px 20px;border-bottom:1px solid rgba(26,45,69,.5)}
+.feat-section:last-child{border-bottom:none}
+.feat-lbl{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--fc-c,var(--blue));margin-bottom:8px;font-family:'DM Mono',monospace}
+.feat-text{font-size:13px;color:var(--muted);line-height:1.7}
+.feat-path{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);background:var(--sf2);border:1px solid var(--bd);padding:10px 14px;border-radius:10px;line-height:1.6}
+.feat-pitch{font-size:13px;color:var(--white);font-style:italic;border-left:2px solid var(--fc-c,var(--blue));padding:8px 14px;background:rgba(59,130,246,.04);border-radius:0 8px 8px 0}
+.feat-pts{display:flex;flex-direction:column;gap:6px}
+.feat-pt{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--muted)}
+.feat-pt-dot{width:5px;height:5px;border-radius:50%;background:var(--fc-c,var(--blue));margin-top:5px;flex-shrink:0}
+.feat-help{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;color:var(--fc-c,var(--blue));text-decoration:none;margin-top:10px;border:1px solid var(--bd);padding:5px 12px;border-radius:20px;transition:all .2s;background:rgba(59,130,246,.04)}
+.feat-help:hover{background:rgba(59,130,246,.12);border-color:var(--fc-c);box-shadow:0 0 10px rgba(59,130,246,.2)}
+
+/* QUIZ */
+.quiz-card{background:var(--sf);border:1px solid var(--bd);border-radius:18px;margin-bottom:12px;overflow:hidden}
+.qnum{font-size:9px;font-weight:700;letter-spacing:1.5px;color:var(--muted);font-family:'DM Mono',monospace;padding:16px 20px 0}
+.qtxt{font-size:14px;font-weight:600;color:var(--white);padding:8px 20px 14px;line-height:1.5}
+.qopts{display:flex;flex-direction:column;gap:6px;padding:0 20px 16px}
+.qopt{padding:12px 15px;border-radius:12px;border:1px solid var(--bd);background:var(--sf2);font-size:13px;color:var(--muted);cursor:pointer;transition:all .2s;text-align:left;font-family:'Inter',sans-serif}
+.qopt:hover:not(:disabled){background:rgba(59,130,246,.08);border-color:var(--blue);color:var(--white)}
+.qopt.correct{background:rgba(16,185,129,.12);border-color:var(--green);color:var(--green)}
+.qopt.wrong{background:rgba(239,68,68,.1);border-color:var(--red);color:var(--red)}
+.qopt:disabled{cursor:default}
+.qfb{margin:0 20px 16px;padding:11px 14px;border-radius:10px;font-size:12px;line-height:1.6}
+.qfb.ok{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);color:var(--green)}
+.qfb.nok{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);color:#fca5a5}
+.quiz-result{background:var(--sf);border:1px solid var(--bd);border-radius:18px;padding:24px;display:flex;align-items:center;gap:22px;margin-bottom:16px;transition:box-shadow .25s}
+.quiz-result:hover{box-shadow:0 0 20px rgba(0,0,0,.3)}
+.qr-score{font-size:48px;font-weight:900;line-height:1}
+.qr-pts{font-size:14px;font-weight:700;color:var(--amber);margin-top:6px}
+
+/* CHALLENGE */
+.chall-desc{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:18px 20px;font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:12px}
+.chall-item{padding:14px 18px;display:flex;gap:14px;align-items:flex-start;background:var(--sf);border:1px solid var(--bd);border-radius:14px;margin-bottom:8px;cursor:pointer;transition:all .2s}
+.chall-item:hover{border-color:var(--bd2);transform:translateX(3px)}
+.chall-item.done{background:rgba(16,185,129,.06);border-color:rgba(16,185,129,.25)}
+.chall-cb{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--bd);flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-top:1px;transition:all .2s;background:var(--sf2)}
+.chall-item.done .chall-cb{background:var(--green);border-color:var(--green)}
+.chall-num{font-size:10px;font-weight:700;color:var(--muted);font-family:'DM Mono',monospace;margin-top:3px}
+.chall-txt{font-size:13px;color:var(--muted);line-height:1.5;flex:1}
+.chall-item.done .chall-txt{color:var(--white)}
+.bonus-card{background:linear-gradient(135deg,rgba(245,158,11,.06),rgba(59,130,246,.04));border:1px solid rgba(245,158,11,.18);border-radius:14px;padding:18px 20px;margin-top:12px}
+.bonus-lbl{font-size:9px;font-weight:800;letter-spacing:2px;color:var(--amber);text-transform:uppercase;margin-bottom:8px;font-family:'DM Mono',monospace}
+.bonus-txt{font-size:13px;color:var(--muted);line-height:1.6}
+
+/* RANKING */
+.my-card{background:linear-gradient(135deg,rgba(59,130,246,.1),rgba(6,182,212,.06));border:1px solid rgba(59,130,246,.25);border-radius:18px;padding:24px;margin-bottom:24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;transition:box-shadow .25s}
+.my-card:hover{box-shadow:0 0 24px rgba(59,130,246,.15)}
+.my-ava{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,var(--blue),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:#fff;flex-shrink:0}
+.my-name{font-size:18px;font-weight:800}
+.my-rank-nm{font-size:12px;color:var(--muted);margin-top:3px}
+.my-next{font-size:11px;color:var(--cyan);margin-top:6px}
+.my-pts-big{font-size:32px;font-weight:900;color:var(--amber);line-height:1}
+.my-pts-lbl{font-size:10px;color:var(--muted);margin-top:2px}
+.my-progress{flex-basis:100%;margin-top:4px}
+.my-prog-track{height:4px;background:var(--bd);border-radius:2px;overflow:hidden}
+.my-prog-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .8s}
+.my-prog-lbl{font-size:10px;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+.stat-card{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:18px;transition:all .25s cubic-bezier(.34,1.56,.64,1)}
+.stat-card:hover{transform:translateY(-3px);border-color:var(--bd2);box-shadow:0 0 16px rgba(0,0,0,.3)}
+.stat-val{font-size:26px;font-weight:900;line-height:1;margin-bottom:4px}
+.stat-lbl{font-size:11px;color:var(--muted)}
+.lb-card{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:18px 20px;margin-bottom:10px;display:flex;align-items:center;gap:16px;transition:all .25s cubic-bezier(.34,1.56,.64,1)}
+.lb-card:hover{transform:translateY(-3px);border-color:var(--bd2);box-shadow:0 0 18px rgba(0,0,0,.3)}
+.lb-rank{font-size:22px;min-width:36px;text-align:center}
+.lb-ava{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff;flex-shrink:0;border:2px solid var(--lb-c,var(--bd2));transition:box-shadow .25s}
+.lb-card:hover .lb-ava{box-shadow:0 0 12px var(--lb-c,var(--blue))}
+.lb-name{font-size:14px;font-weight:700;color:var(--white);flex:1}
+.lb-rk-nm{font-size:10px;color:var(--muted);margin-top:2px}
+.lb-pts{font-size:20px;font-weight:900}
+.lb-pts-lbl{font-size:10px;color:var(--muted);text-align:right}
+
+/* BRIEFING */
+.b-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:36px;flex-wrap:wrap;gap:16px}
+.b-logo{background:linear-gradient(135deg,var(--blue),var(--cyan));padding:8px 16px;border-radius:8px;font-size:10px;font-weight:800;letter-spacing:2px}
+.b-title{font-size:20px;font-weight:800}
+.b-sub{font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;margin-top:3px}
+.b-badges{display:flex;align-items:center;gap:10px}
+.live-b{display:flex;align-items:center;gap:6px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.3);padding:6px 14px;border-radius:20px;font-size:11px;font-weight:600;color:var(--green)}
+.dot-p{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pu 1.5s infinite}
+@keyframes pu{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.8)}}
+.ts-b{font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;background:var(--sf);border:1px solid var(--bd);padding:6px 12px;border-radius:20px}
+.funnel-wrap{display:flex;flex-direction:column;gap:7px;padding:4px 0}
+.frow{display:flex;align-items:center;gap:12px;transition:transform .2s}
+.frow:hover{transform:translateX(5px)}
+.flabel{font-size:11px;font-weight:600;color:var(--white);min-width:150px;flex-shrink:0}
+.fbarwrap{flex:1;height:34px;display:flex;align-items:center}
+.fbar{height:100%;border-radius:8px;display:flex;align-items:center;padding:0 14px;font-size:11px;font-weight:600;min-width:60px;transition:width .9s cubic-bezier(.34,1,.64,1),filter .2s}
+.frow:hover .fbar{filter:brightness(1.3)}
+.fmeta{min-width:110px;text-align:right;flex-shrink:0}
+.fcount{font-size:12px;font-weight:700;color:var(--white)}
+.fval{font-size:10px;color:var(--muted);font-family:'DM Mono',monospace}
+.perf{background:var(--sf);border:1px solid var(--bd);border-radius:18px;padding:22px;transition:transform .3s cubic-bezier(.34,1.56,.64,1),border-color .25s,box-shadow .25s;cursor:default}
+.perf:hover{transform:translateY(-6px) scale(1.02);border-color:var(--pc);box-shadow:0 0 28px var(--ps)}
+.ph{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.pavatar{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:#fff;flex-shrink:0;border:2px solid var(--pc);transition:box-shadow .25s}
+.perf:hover .pavatar{box-shadow:0 0 18px var(--pc)}
+.pname{font-size:15px;font-weight:700;color:var(--white)}
+.prole{font-size:11px;color:var(--muted);margin-top:2px}
+.prank{margin-left:auto;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,.06)}
+.pstats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pst{background:var(--sf2);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;transition:border-color .25s}
+.perf:hover .pst{border-color:var(--bd2)}
+.psv{font-size:17px;font-weight:800}
+.psl{font-size:10px;color:var(--muted);margin-top:2px}
+.pbar{margin-top:14px}
+.pbl{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:6px}
+.ptrack{height:4px;background:var(--bd);border-radius:2px;overflow:hidden}
+.pfill{height:100%;border-radius:2px;transition:width 1.2s cubic-bezier(.34,1,.64,1)}
+.twrap{background:var(--sf);border:1px solid var(--bd);border-radius:18px;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);padding:13px 16px;background:var(--sf2);border-bottom:1px solid var(--bd);text-align:left}
+td{padding:11px 16px;font-size:12px;border-bottom:1px solid rgba(26,45,69,.4)}
+tr:last-child td{border-bottom:none}
+tr{transition:background .15s}
+tr:hover td{background:rgba(59,130,246,.035)}
+.tdn{font-weight:600;color:var(--white)}
+.tdc{color:var(--muted);font-size:11px}
+.tdm{font-weight:700;font-family:'DM Mono',monospace}
+.tdd{font-size:10px;color:var(--dim);font-family:'DM Mono',monospace}
+.sp{display:inline-flex;align-items:center;gap:3px;font-size:9px;font-weight:700;padding:3px 8px;border-radius:12px}
+.sp-n{background:rgba(239,68,68,.12);color:var(--red);border:1px solid rgba(239,68,68,.2)}
+.sp-p{background:rgba(59,130,246,.12);color:var(--blue);border:1px solid rgba(59,130,246,.2)}
+.sp-g{background:rgba(245,158,11,.12);color:var(--amber);border:1px solid rgba(245,158,11,.2)}
+.sp-t{background:rgba(139,92,246,.12);color:var(--purple);border:1px solid rgba(139,92,246,.2)}
+.sp-i{background:rgba(16,185,129,.12);color:var(--green);border:1px solid rgba(16,185,129,.2)}
+.ov{font-size:8px;font-weight:800;color:var(--red);background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);padding:1px 5px;border-radius:5px;margin-left:5px}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:700px){.pgrid{grid-template-columns:1fr}}
+.prio{background:var(--sf);border:1px solid var(--bd);border-left:3px solid var(--pc2);border-radius:0 14px 14px 0;padding:18px 20px;transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s}
+.prio:hover{transform:translateX(5px);box-shadow:var(--pg2)}
+.ptag{font-size:9px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--pc2);margin-bottom:8px}
+.ptitle{font-size:14px;font-weight:700;color:var(--white);margin-bottom:6px}
+.ptext{font-size:12px;color:var(--muted);line-height:1.7}
+
+/* MCP */
+.mcp-sec{margin-top:48px;background:linear-gradient(135deg,rgba(6,182,212,.06),rgba(59,130,246,.05));border:1px solid rgba(6,182,212,.22);border-radius:24px;padding:40px 36px;position:relative;overflow:hidden}
+.mcp-sec::before{content:'';position:absolute;top:-100px;right:-100px;width:350px;height:350px;border-radius:50%;background:radial-gradient(circle,rgba(6,182,212,.07),transparent 65%);pointer-events:none}
+.mtop{display:flex;align-items:center;gap:14px;margin-bottom:8px;flex-wrap:wrap}
+.mbadge{background:linear-gradient(135deg,var(--cyan),var(--blue));padding:7px 16px;border-radius:9px;font-size:10px;font-weight:800;letter-spacing:2px}
+.mlink{display:inline-flex;align-items:center;gap:5px;color:var(--cyan);font-size:11px;font-weight:600;text-decoration:none;border:1px solid rgba(6,182,212,.3);padding:5px 12px;border-radius:20px;transition:all .2s}
+.mlink:hover{background:rgba(6,182,212,.1);box-shadow:0 0 16px rgba(6,182,212,.2)}
+.mh{font-size:26px;font-weight:900;margin:14px 0 8px}
+.msub{font-size:14px;color:var(--muted);line-height:1.7;max-width:680px;margin-bottom:32px}
+.flow{display:flex;align-items:center;justify-content:center;gap:0;flex-wrap:wrap;margin:0 0 32px}
+.fn{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:18px 20px;text-align:center;min-width:120px;transition:border-color .25s,transform .3s cubic-bezier(.34,1.56,.64,1)}
+.fn:hover{transform:translateY(-5px);border-color:var(--fnc)}
+.fi{font-size:28px;display:block;margin-bottom:8px}
+.ft{font-size:13px;font-weight:700;color:var(--white)}
+.fs{font-size:10px;color:var(--muted);margin-top:3px;line-height:1.4}
+.fa{color:var(--dim);font-size:20px;padding:0 6px;flex-shrink:0}
+.caps{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:600px){.caps{grid-template-columns:1fr}}
+.cap{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:22px;transition:border-color .25s,transform .2s}
+.cap:hover{border-color:var(--bd2);transform:translateY(-2px)}
+.cph{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.cph.g{color:var(--green)}.cph.r{color:var(--red)}
+.ci{display:flex;align-items:flex-start;gap:10px;margin-bottom:11px;font-size:13px;color:var(--muted);line-height:1.55}
+.ci:last-child{margin-bottom:0}
+.cd{width:5px;height:5px;border-radius:50%;margin-top:6px;flex-shrink:0}
+.cd.g{background:var(--green)}.cd.r{background:var(--red)}
+
+.footer-note{margin-top:56px;text-align:center;font-size:11px;color:var(--dim);line-height:2}
+.footer-note a{color:var(--cyan);text-decoration:none}
+.footer-note a:hover{text-decoration:underline}
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted);font-size:14px;line-height:1.8}
+
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--sf)}
+::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="tb-l">
+    <div class="tb-acc" id="tbAcc"></div>
+    <div class="tb-brand" id="tbBrand">ZIA PLAYBOOK · ZOHOBRASIL</div>
+  </div>
+  <div class="tb-r">
+    <div class="tb-pts" id="tbPts"></div>
+    <div class="tb-rank" id="tbRank"></div>
+    <div class="tb-am" id="tbAm"></div>
+    <div id="syncIndicator" style="display:none;font-size:10px;color:var(--dim);font-family:'DM Mono',monospace;padding:4px 8px;border-radius:12px;border:1px solid var(--bd)">⟳ salvando</div>
+  </div>
+</div>
+
+<!-- TOP NAV -->
+<div class="top-nav" id="topNav">
+  <div class="top-nav-inner">
+    <button class="nav-btn active" data-view="playbook">📋 Playbook</button>
+    <button class="nav-btn" data-view="briefing">⚡ Zoho MCP</button>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-card">
+    <div class="login-logo">⚡</div>
+    <div class="login-title">Zia Playbook</div>
+    <div class="login-sub">Seu guia interativo para dominar a IA nativa do Zoho CRM. Digite seu nome para começar.</div>
+    <input class="login-input" id="loginInput" type="text" placeholder="Seu nome completo" maxlength="40">
+    <button class="login-btn" id="loginBtn" disabled>Entrar →</button>
+  </div>
+</div>
+
+<!-- PLAYBOOK VIEW -->
+<div id="viewPlaybook" style="display:none">
+  <div class="page">
+    <div class="sess-grid" id="sessGrid"></div>
+    <div class="tabs" id="subTabs"></div>
+    <div id="pbContent"></div>
+  </div>
+</div>
+
+<!-- BRIEFING VIEW -->
+<div id="viewBriefing" style="display:none">
+  <div class="page wide">
+    <div class="b-header">
+      <div style="display:flex;align-items:center;gap:16px">
+        <div class="b-logo">ZOHO CRM × CLAUDE</div>
+        <div><div class="b-title">Briefing Executivo — ZylkerBR</div><div class="b-sub">via MCP · org 883389015 · dados em tempo real</div></div>
+      </div>
+      <div class="b-badges">
+        <div class="live-b"><div class="dot-p"></div>Ao vivo</div>
+        <div class="ts-b">31 mar 2026 · 21:30 BRT</div>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="g4" style="margin-bottom:28px">
+      <div class="kpi" style="--kc:var(--blue);--ks:rgba(59,130,246,.2)"><div class="kpi-shine"></div><div class="kpi-icon">💰</div><div class="kv">R$ 842k</div><div class="kl">Pipeline aberto</div><div class="kt tblue">↗ Ponderado R$ 558k</div></div>
+      <div class="kpi" style="--kc:var(--red);--ks:rgba(239,68,68,.2)"><div class="kpi-shine"></div><div class="kpi-icon">⚠️</div><div class="kv">3 deals</div><div class="kl">Negociação · vencidos</div><div class="kt tred">↓ Parados 60+ dias</div></div>
+      <div class="kpi" style="--kc:var(--green);--ks:rgba(16,185,129,.2)"><div class="kpi-shine"></div><div class="kpi-icon">✅</div><div class="kv">R$ 1,86M</div><div class="kl">Total fechado histórico</div><div class="kt tgreen">↑ 16 negócios ganhos</div></div>
+      <div class="kpi" style="--kc:var(--purple);--ks:rgba(139,92,246,.2)"><div class="kpi-shine"></div><div class="kpi-icon">👥</div><div class="kv">3 users</div><div class="kl">Colaboradores ativos</div><div class="kt tblue">Ticket médio R$ 116k</div></div>
+    </div>
+
+    <!-- Charts -->
+    <div class="g2" style="margin-bottom:20px">
+      <div class="card" style="--cc:var(--blue);--cg:0 0 20px rgba(59,130,246,.15)"><div class="ctitle" style="color:var(--blue)">📈 Receita fechada por período</div><div class="cw"><canvas id="revChart"></canvas></div></div>
+      <div class="card" style="--cc:var(--cyan);--cg:0 0 20px rgba(6,182,212,.15)"><div class="ctitle" style="color:var(--cyan)">🥧 Pipeline por estágio (R$)</div><div class="cw"><canvas id="donutChart"></canvas></div></div>
+    </div>
+
+    <!-- Funnel -->
+    <div class="sec-hdr"><div class="sec-bar" style="background:var(--amber)"></div><div class="sec-title" style="color:var(--amber)">Funil de vendas</div><div class="sec-pill">estágios · CRM ao vivo</div></div>
+    <div class="card" style="--cc:var(--amber);--cg:0 0 20px rgba(245,158,11,.15);margin-bottom:20px">
+      <div class="ctitle" style="color:var(--amber)">🔻 Do topo ao fechamento · valores reais</div>
+      <div class="funnel-wrap" id="funnelWrap"></div>
+    </div>
+
+    <!-- Charts row 2 -->
+    <div class="g2" style="margin-bottom:28px">
+      <div class="card" style="--cc:var(--green);--cg:0 0 20px rgba(16,185,129,.15)"><div class="ctitle" style="color:var(--green)">🏆 Receita por colaborador</div><div class="cw"><canvas id="ownerChart"></canvas></div></div>
+      <div class="card" style="--cc:var(--purple);--cg:0 0 20px rgba(139,92,246,.15)"><div class="ctitle" style="color:var(--purple)">📡 Performance comparada</div><div class="cw"><canvas id="radarChart"></canvas></div></div>
+    </div>
+
+    <!-- Performers -->
+    <div class="sec-hdr"><div class="sec-bar" style="background:var(--green)"></div><div class="sec-title" style="color:var(--green)">Colaboradores · performance real</div><div class="sec-pill">dados ao vivo</div></div>
+    <div class="g3" style="margin-bottom:28px">
+      <div class="perf" style="--pc:var(--amber);--ps:rgba(245,158,11,.2)"><div class="ph"><div class="pavatar" style="background:linear-gradient(135deg,#92400e,#d97706)">AF</div><div><div class="pname">Anderson Ferreira</div><div class="prole">CEO · Administrator</div></div><div class="prank" style="color:var(--amber)">🥇 #1</div></div><div class="pstats"><div class="pst"><div class="psv" style="color:var(--amber)">R$ 1,75M</div><div class="psl">Receita total</div></div><div class="pst"><div class="psv" style="color:var(--amber)">8</div><div class="psl">Deals fechados</div></div><div class="pst"><div class="psv" style="color:var(--amber)">R$ 218k</div><div class="psl">Ticket médio</div></div><div class="pst"><div class="psv" style="color:var(--amber)">R$ 740k</div><div class="psl">Maior deal</div></div></div><div class="pbar"><div class="pbl"><span>% da receita</span><span style="color:var(--amber)">94%</span></div><div class="ptrack"><div class="pfill" style="background:var(--amber)" data-w="94"></div></div></div></div>
+      <div class="perf" style="--pc:var(--blue);--ps:rgba(59,130,246,.2)"><div class="ph"><div class="pavatar" style="background:linear-gradient(135deg,#1e3a8a,#3b82f6)">BL</div><div><div class="pname">Bruno Lutz</div><div class="prole">TAM/SE · Administrator</div></div><div class="prank" style="color:var(--blue)">🥈 #2</div></div><div class="pstats"><div class="pst"><div class="psv" style="color:var(--blue)">R$ 112k</div><div class="psl">Receita 2026</div></div><div class="pst"><div class="psv" style="color:var(--blue)">8</div><div class="psl">Deals fechados</div></div><div class="pst"><div class="psv" style="color:var(--blue)">R$ 14k</div><div class="psl">Ticket médio</div></div><div class="pst"><div class="psv" style="color:var(--blue)">23</div><div class="psl">Deals em aberto</div></div></div><div class="pbar"><div class="pbl"><span>% da receita</span><span style="color:var(--blue)">6%</span></div><div class="ptrack"><div class="pfill" style="background:var(--blue)" data-w="6"></div></div></div></div>
+      <div class="perf" style="--pc:var(--cyan);--ps:rgba(6,182,212,.2)"><div class="ph"><div class="pavatar" style="background:linear-gradient(135deg,#164e63,#06b6d4)">AR</div><div><div class="pname">Artur</div><div class="prole">Administrator · Novo</div></div><div class="prank" style="color:var(--cyan)">🆕 #3</div></div><div class="pstats"><div class="pst"><div class="psv" style="color:var(--cyan)">—</div><div class="psl">Receita fechada</div></div><div class="pst"><div class="psv" style="color:var(--cyan)">0</div><div class="psl">Deals fechados</div></div><div class="pst"><div class="psv" style="color:var(--cyan)">—</div><div class="psl">Ticket médio</div></div><div class="pst"><div class="psv" style="color:var(--cyan)">Mar/26</div><div class="psl">Entrada na equipe</div></div></div><div class="pbar"><div class="pbl"><span>Onboarding em progresso</span><span style="color:var(--cyan)">—</span></div><div class="ptrack"><div class="pfill" style="background:var(--cyan)" data-w="5"></div></div></div></div>
+    </div>
+
+    <!-- Table -->
+    <div class="sec-hdr"><div class="sec-bar" style="background:var(--red)"></div><div class="sec-title" style="color:var(--red)">Pipeline aberto · atenção imediata</div><div class="sec-pill">10 negócios</div></div>
+    <div class="twrap" style="margin-bottom:28px">
+      <table>
+        <thead><tr><th>Negócio</th><th>Empresa</th><th>Estágio</th><th>Valor</th><th>Responsável</th><th>Closing</th></tr></thead>
+        <tbody>
+          <tr><td class="tdn">Smt tech<span class="ov">VENCIDO</span></td><td class="tdc">Smt tech</td><td><span class="sp sp-n">⚡ Negociação</span></td><td class="tdm" style="color:var(--red)">R$ 10k</td><td class="tdc">Bruno Lutz</td><td class="tdd" style="color:var(--red)">19/jan/26</td></tr>
+          <tr><td class="tdn">Soares LTDA<span class="ov">VENCIDO</span></td><td class="tdc">Smt tech</td><td><span class="sp sp-n">⚡ Negociação</span></td><td class="tdm" style="color:var(--red)">R$ 10k</td><td class="tdc">Bruno Lutz</td><td class="tdd" style="color:var(--red)">19/jan/26</td></tr>
+          <tr><td class="tdn">Garcia Materiais<span class="ov">VENCIDO</span></td><td class="tdc">Garcia Mat.</td><td><span class="sp sp-n">⚡ Negociação</span></td><td class="tdm" style="color:var(--red)">R$ 10k</td><td class="tdc">Bruno Lutz</td><td class="tdd" style="color:var(--red)">27/jan/26</td></tr>
+          <tr><td class="tdn">Aragão — ABC:A<span class="ov">VENCIDO</span></td><td class="tdc">Silveira ME</td><td><span class="sp sp-g">📊 Gestão oport.</span></td><td class="tdm" style="color:var(--amber)">R$ 170k</td><td class="tdc">Anderson F.</td><td class="tdd" style="color:var(--red)">25/set/25</td></tr>
+          <tr><td class="tdn">Aragão da Rocha S/A<span class="ov">VENCIDO</span></td><td class="tdc">Aragão da Rocha</td><td><span class="sp sp-g">📊 Gestão oport.</span></td><td class="tdm" style="color:var(--amber)">R$ 80k</td><td class="tdc">Anderson F.</td><td class="tdd" style="color:var(--red)">30/set/25</td></tr>
+          <tr><td class="tdn">Moura Nunes — ABC:A</td><td class="tdc">Moura Nunes</td><td><span class="sp sp-t">🔬 Prop. técnica</span></td><td class="tdm" style="color:var(--purple)">R$ 170k</td><td class="tdc">Anderson F.</td><td class="tdd" style="color:var(--red)">19/set/25</td></tr>
+          <tr><td class="tdn">Souza — ABC:A</td><td class="tdc">Souza</td><td><span class="sp sp-p">📋 Prop. comercial</span></td><td class="tdm" style="color:var(--blue)">R$ 170k</td><td class="tdc">Anderson F.</td><td class="tdd" style="color:var(--red)">19/set/25</td></tr>
+          <tr><td class="tdn">Vieira ME — ABC:A</td><td class="tdc">Vieira ME</td><td><span class="sp sp-p">📋 Prop. comercial</span></td><td class="tdm" style="color:var(--blue)">R$ 170k</td><td class="tdc">Anderson F.</td><td class="tdd" style="color:var(--red)">19/set/25</td></tr>
+          <tr><td class="tdn">Software Monitoramento | Mat Tech</td><td class="tdc">Junqueira corp</td><td><span class="sp sp-p">📋 Prop. comercial</span></td><td class="tdm" style="color:var(--blue)">R$ 22k</td><td class="tdc">Bruno Lutz</td><td class="tdd">03/fev/26</td></tr>
+          <tr><td class="tdn">Software Seg. Patrimonial | XYZ</td><td class="tdc">XYZ Tech</td><td><span class="sp sp-i">🚀 Implantação</span></td><td class="tdm" style="color:var(--green)">R$ 10k</td><td class="tdc">Bruno Lutz</td><td class="tdd">03/fev/26</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Priorities -->
+    <div class="sec-hdr"><div class="sec-bar" style="background:var(--amber)"></div><div class="sec-title" style="color:var(--amber)">Prioridades do dia</div></div>
+    <div class="pgrid" style="margin-bottom:48px">
+      <div class="prio" style="--pc2:var(--red);--pg2:0 4px 20px rgba(239,68,68,.15)"><div class="ptag">🔴 Urgente · agora</div><div class="ptitle">Pipeline estagnado</div><div class="ptext">3 deals em Negociação com closing vencido há 60+ dias. Decisão: ainda vivos ou qualificar como perdidos?</div></div>
+      <div class="prio" style="--pc2:var(--blue);--pg2:0 4px 20px rgba(59,130,246,.15)"><div class="ptag">🟡 Alto impacto · semana</div><div class="ptitle">R$ 510k em proposta</div><div class="ptext">Três deals de R$ 170k em proposta. Um fechamento dobra o resultado de 2026. Qual decisor está mais engajado?</div></div>
+      <div class="prio" style="--pc2:var(--green);--pg2:0 4px 20px rgba(16,185,129,.15)"><div class="ptag">🟢 Oportunidade latente</div><div class="ptitle">R$ 250k dormindo</div><div class="ptext">Aragão + Aragão da Rocha parados desde set/25. Follow-up pode reativar o maior deal do pipeline.</div></div>
+    </div>
+
+    <!-- MCP -->
+    <div class="mcp-sec">
+      <div class="mtop"><div class="mbadge">MCP · MODEL CONTEXT PROTOCOL</div><a class="mlink" href="https://www.zoho.com/crm/mcp.html" target="_blank">↗ Produto oficial Zoho</a></div>
+      <div class="mh">Como esse briefing foi gerado</div>
+      <div class="msub">O MCP (Model Context Protocol) é um padrão aberto que conecta IAs como o Claude diretamente a sistemas externos. O <strong style="color:var(--white)">cliente</strong> conecta o próprio Zoho CRM ao Claude — e passa a consultar dados reais em linguagem natural, sem abrir relatório, sem filtrar módulo.</div>
+      <div class="flow">
+        <div class="fn" style="--fnc:var(--blue)"><span class="fi">👤</span><div class="ft">Cliente</div><div class="fs">Pergunta em<br>linguagem natural</div></div>
+        <div class="fa">→</div>
+        <div class="fn" style="--fnc:var(--cyan)"><span class="fi">🤖</span><div class="ft">Claude (IA)</div><div class="fs">Interpreta e<br>formula a consulta</div></div>
+        <div class="fa">→</div>
+        <div class="fn" style="--fnc:var(--green)"><span class="fi">⚡</span><div class="ft">MCP</div><div class="fs">Conecta IA<br>ao CRM</div></div>
+        <div class="fa">→</div>
+        <div class="fn" style="--fnc:var(--amber)"><span class="fi">📊</span><div class="ft">Zoho CRM</div><div class="fs">Dados reais<br>ao vivo</div></div>
+        <div class="fa">→</div>
+        <div class="fn" style="--fnc:var(--purple)"><span class="fi">📄</span><div class="ft">Resposta</div><div class="fs">Briefing como<br>este, em segundos</div></div>
+      </div>
+      <div class="caps">
+        <div class="cap"><div class="cph g">✅ O que o MCP consegue fazer</div><div class="ci"><div class="cd g"></div>Consultar negócios, leads, contatos e contas em linguagem natural</div><div class="ci"><div class="cd g"></div>Gerar briefings com gráficos e análise estratégica instantaneamente</div><div class="ci"><div class="cd g"></div>Filtrar e cruzar dados sem abrir nenhum módulo</div><div class="ci"><div class="cd g"></div>Responder "O que devo priorizar hoje?" com dados reais</div><div class="ci"><div class="cd g"></div>Criar e atualizar registros via linguagem natural</div><div class="ci"><div class="cd g"></div>Funcionar em tempo real — sem cache, sem exportação</div></div>
+        <div class="cap"><div class="cph r">❌ O que o MCP não faz (ainda)</div><div class="ci"><div class="cd r"></div>Acessar módulos sem permissão configurada no CRM</div><div class="ci"><div class="cd r"></div>Substituir dashboards nativos do Zoho Analytics</div><div class="ci"><div class="cd r"></div>Funcionar offline — requer conexão ativa</div><div class="ci"><div class="cd r"></div>Garantir rastreabilidade automática de auditoria</div><div class="ci"><div class="cd r"></div>Fazer configurações administrativas (layouts, perfis)</div><div class="ci"><div class="cd r"></div>Acessar contas de outros clientes — cada empresa controla o próprio CRM</div></div>
+      </div>
+    </div>
+    <div class="footer-note">Gerado via <strong>MCP + Claude Sonnet</strong> · Zoho CRM org <strong>883389015 (ZylkerBR)</strong><br>Nenhum relatório foi aberto · Dados ao vivo · <a href="https://www.zoho.com/crm/mcp.html" target="_blank">zoho.com/crm/mcp.html</a></div>
+  </div>
+</div>
+
+<script>
+Chart.defaults.color='#7a93b3';
+Chart.defaults.borderColor='rgba(26,45,69,0.5)';
+Chart.defaults.font.family="'Inter',sans-serif";
+const B='#3b82f6',C='#06b6d4',G='#10b981',A='#f59e0b',R='#ef4444',P='#8b5cf6';
+
+// ── HELP LINKS ────────────────────────────────────────────────────────────
+const HELP={
+  'Zia Scoring':'https://help.zoho.com/portal/en/kb/crm/zia-artificial-intelligence/scoring/articles/zia-scoring',
+  'Previsão de Receita':'https://help.zoho.com/portal/en/kb/crm/zia-artificial-intelligence/predictions/articles/field-prediction',
+  'Previsão de Campos':'https://help.zoho.com/portal/en/kb/crm/zia-artificial-intelligence/predictions/articles/field-prediction',
+  'Detector de Anomalias':'https://help.zoho.com/portal/en/kb/crm/zia-artificial-intelligence/anomaly-detector/articles/anomaly-detector',
+  'Enriquecimento de Dados':'https://help.zoho.com/portal/en/kb/crm/zia-artificial-intelligence/data-enrichment/articles/data-enrichment',
+  'Melhor Horário p/ Contato':'https://help.zoho.com/portal/en/kb/crm/zia-artificial-intelligence/best-time-to-contact/articles/best-time-to-contact',
+  'MCP + IA ao Vivo':'https://www.zoho.com/crm/mcp.html',
+  'Zia Recomendações':'https://help.zoho.com/portal/en/kb/crm/zia-artificial-intelligence/recommendations/articles/recommendations',
+  'Próxima Melhor Experiência':'https://help.zoho.com/portal/en/kb/crm/zia-artificial-intelligence/recommendations/articles/next-best-experience',
+  'Recomendação por Similaridade':'https://help.zoho.com/portal/en/kb/crm/zia-artificial-intelligence/recommendations/articles/similarity-recommender',
+  'Sugestões de Automação':'https://help.zoho.com/portal/en/kb/crm/zia-artificial-intelligence/workflow-suggestions/articles/workflow-suggestions',
+  'Alertas de Concorrentes':'https://help.zoho.com/portal/en/kb/crm/zia-artificial-intelligence/competitor-alerts/articles/competitor-alerts',
+  'Ask Zia':'https://help.zoho.com/portal/en/kb/crm/zia-artificial-intelligence/ask-zia/articles/ask-zia',
+};
+
+// ── RANKS & POINTS ────────────────────────────────────────────────────────
+const RANKS=[
+  {min:0,  name:'Iniciante',    color:'#3a5068',emoji:'🌱'},
+  {min:50, name:'Explorador',   color:'#7a93b3',emoji:'🔍'},
+  {min:150,name:'Consultor',    color:C,          emoji:'💡'},
+  {min:300,name:'Especialista', color:B,           emoji:'⚡'},
+  {min:500,name:'Mestre Zia',   color:A,           emoji:'🏆'},
+];
+const PTS={qc:10,qb:20,ci:5,cb:25};
+
+// ── SESSIONS DATA ─────────────────────────────────────────────────────────
+const SESSIONS=[
+  {id:1,title:'Zia como Radar de Vendas',sub:'Preveja, priorize e evite perdas',color:B,week:'Sessão 1',locked:false,
+   features:[
+    {name:'Zia Scoring',accent:B,plan:'Enterprise / Ultimate',
+     what:'Atribui pontuação preditiva de conversão para Leads e Negócios com base em padrões históricos do CRM. Cada negócio recebe uma nota de 0 a 100 — o vendedor prioriza automaticamente sem analisar registro por registro.',
+     path:'Configurações › Automação › Regras de Pontuação › Tipo: Zia Score · Módulo: Negócios',
+     pitch:'"Quantas horas por semana seu time perde avaliando negócios um por um? Com o Zia Scoring, cada deal já chega com nota — o vendedor foca nos 20% que vão fechar."',
+     points:['Score visível na listagem de Negócios e Leads','Critérios configuráveis: campos, comportamento e e-mail','Aprende com o histórico da própria empresa — não é genérico']},
+    {name:'Previsão de Receita',accent:C,plan:'Enterprise / Ultimate',
+     what:'A Zia aprende com o histórico de negócios fechados e sugere o valor esperado de fechamento para cada negócio em aberto — com base em padrões reais de conversão da conta.',
+     path:'Configurações › Zia › Previsões › + Criar Previsão · Módulo: Negócios · Campo: Probabilidade de Fechamento',
+     pitch:'"Seu cliente reclama que o forecast está sempre errado? Com a Zia, o CRM sugere o valor esperado com base em negócios parecidos que já fecharam."',
+     points:['Ícone Zia aparece ao lado do campo Probabilidade no registro','Vendedor confirma ou ajusta com 1 clique','Forecast mais confiável = decisões de gestão mais rápidas']},
+    {name:'Previsão de Campos',accent:G,plan:'Enterprise / Ultimate',
+     what:'Aprende com o histórico do CRM e sugere o valor mais provável para campos configurados. Complementa a Previsão de Receita e pode ser aplicado a qualquer campo do módulo.',
+     path:'Configurações › Zia › Previsões › + Criar Previsão · escolher módulo e campo',
+     pitch:'"Chega de campo em branco. O CRM preenche automaticamente — dados mais limpos, relatórios mais confiáveis."',
+     points:['Configurável por módulo e campo','Ícone Zia aparece ao lado do campo no registro','Reduz erros e acelera o preenchimento']},
+    {name:'Detector de Anomalias',accent:A,plan:'Enterprise / Ultimate',
+     what:'Monitora métricas do CRM (negócios criados, conversões, e-mails) e dispara alertas quando detecta variação fora do padrão histórico.',
+     path:'Analytics › Detectores de Anomalias › Criar Detector',
+     pitch:'"Se suas vendas caírem 30% numa semana, você vai querer saber no mesmo dia — não na reunião mensal."',
+     points:['Configurável por métrica: negócios, conversões, e-mails','Gráfico com linha de base e anomalias destacadas','Ótimo argumento para gestores comerciais']},
+    {name:'Enriquecimento de Dados',accent:P,plan:'Enterprise / Ultimate',
+     what:'A Zia busca informações públicas sobre empresas — LinkedIn, site, redes sociais — e sugere preenchimento automático de campos como telefone, segmento e cargo.',
+     path:'Lead ou Contato › Menu (...) › Enriquecer Dados · Zia sugere campos › Admin revisa e confirma',
+     pitch:'"Para um cliente com centenas de leads entrando por semana, isso economiza horas de qualificação manual."',
+     points:['Cobertura mais ampla para empresas com presença digital','Admin revisa e confirma antes de salvar','Disponível em Leads, Contatos e Empresas']},
+    {name:'Melhor Horário p/ Contato',accent:C,plan:'Enterprise / Ultimate',
+     what:'Analisa o histórico de interações de cada contato — quando abre e-mails, quando responde — e indica o melhor horário para ligar ou enviar mensagem.',
+     path:'Configurações › Zia › Melhor Horário para Contato (ativar toggle) · aparece no painel lateral do registro',
+     pitch:'"Seu time prospecta no horário errado. A Zia mostra quando cada cliente está mais receptivo — mais resposta, menos esforço."',
+     points:['Disponível em Leads, Contatos e Negócios','Baseado no histórico real de interações daquele contato','Diferencial claro na abordagem consultiva']},
+    {name:'MCP + IA ao Vivo',accent:G,plan:'Claude + conector Zoho CRM',
+     what:'MCP (Model Context Protocol) conecta o Claude diretamente ao Zoho CRM. O cliente consulta dados reais da própria conta em linguagem natural — sem abrir relatório, sem filtrar módulo.',
+     path:'Claude › conector Zoho CRM habilitado › perguntas em linguagem natural',
+     pitch:'"O AM mostra ao cliente como conectar o CRM ao Claude. A partir daí, o próprio cliente faz perguntas sobre a sua operação — e vê os dados em tempo real."',
+     points:['"Negócios abertos acima de R$ 10.000?" → resposta em segundos','O AM posiciona como diferencial de valor na demo','O cliente experimenta IA sem treinamento técnico']},
+   ],
+   quiz:[
+    {q:'O que o Zia Scoring faz no Zoho CRM?',opts:['Avalia satisfação dos clientes com NPS','Atribui pontuação preditiva de conversão com base em padrões históricos','Calcula o desconto máximo por negociação','Mede o desempenho individual de cada vendedor'],a:1,fb:'O Zia Scoring analisa comportamento e histórico para prever probabilidade de conversão, ajudando o vendedor a priorizar os negócios mais quentes.'},
+    {q:'Qual é o principal benefício da Previsão de Receita para o gestor?',opts:['Automatiza o envio de propostas comerciais','Gera forecast mais confiável sem depender do preenchimento manual do vendedor','Calcula automaticamente o desconto máximo','Envia alertas quando a meta mensal não é atingida'],a:1,fb:'A Previsão de Receita sugere o valor esperado de fechamento com base em negócios históricos parecidos — eliminando o "chute" do vendedor no forecast.'},
+    {q:'Para que serve o Detector de Anomalias?',opts:['Detecta registros duplicados no CRM','Alerta quando métricas do CRM saem do padrão histórico','Bloqueia campos para evitar erros de preenchimento','Identifica leads inválidos no banco de dados'],a:1,fb:'O Detector de Anomalias monitora métricas como negócios criados e conversões — e dispara alerta quando detecta variação fora do padrão histórico.'},
+    {q:'Como o Enriquecimento de Dados ajuda o vendedor?',opts:['Envia e-mails automaticamente para os leads','Busca informações públicas e preenche campos como telefone e segmento automaticamente','Cria negócios automaticamente a partir dos leads','Gera relatórios de prospecção semanais'],a:1,fb:'O Enriquecimento de Dados busca dados em LinkedIn, sites e redes sociais — sugerindo preenchimento sem pesquisa manual.'},
+    {q:'Cliente no plano Professional perde tempo qualificando leads. Qual argumento de upgrade?',opts:['"Com Enterprise você tem mais relatórios"','"Com Enterprise você ativa o Zia Scoring — cada lead já chega com nota de conversão"','"Com Ultimate você integra com o Zoho Desk"','"Com Professional você já tem automações básicas"'],a:1,fb:'O Zia Scoring é Enterprise e resolve diretamente o problema de qualificação manual. É o argumento de upsell mais direto.'},
+   ],
+   challenge:{title:'Desafio da Semana 1',desc:'Mapeie sua carteira e identifique oportunidades reais de upgrade com base nas features da Sessão 1.',
+    items:['Acesse a sua carteira de clientes no CRM','Identifique clientes no plano Professional ou inferior que usam o CRM ativamente','Prepare um pitch de 5 minutos: problema do cliente + feature Zia + argumento de upgrade','Apresente o pitch ao grupo na próxima aula (5 min por AM)'],
+    bonus:'Acesse a aba Zoho MCP neste playbook e explore os dados reais do CRM gerados via MCP.'}
+  },
+  {id:2,title:'Zia como Consultor Estratégico',sub:'Em breve — fique ligado!',color:C,week:'Sessão 2',locked:true,
+   features:[],quiz:[],challenge:{title:'',desc:'',items:[],bonus:''}
+  },
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────────
+const LS_KEY='zia_pb_v3';
+let ST={sess:0,tab:'conteudo',exp:null,view:'playbook',
+        s1:{ans:{},done:false,chk:{}},s2:{ans:{},done:false,chk:{}},am:null};
+
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(ST))}catch(e){}}
+function load(){try{const d=localStorage.getItem(LS_KEY);if(d){const p=JSON.parse(d);Object.assign(ST,p)}}catch(e){}}
+
+function sd(){return ST.sess===0?ST.s1:ST.s2}
+function ss(){return SESSIONS[ST.sess]}
+
+function getRank(p){let r=RANKS[0];for(const rk of RANKS)if(p>=rk.min)r=rk;return r}
+function getNext(p){for(const rk of RANKS)if(p<rk.min)return rk;return null}
+
+function calcPts(){
+  let p=0;
+  [0,1].forEach(si=>{
+    const sdd=si===0?ST.s1:ST.s2, s=SESSIONS[si];
+    const ans=sdd.ans||{}, chk=sdd.chk||{};
+    let cc=0;
+    if(sdd.done){s.quiz.forEach((q,i)=>{if(ans[i]===q.a){p+=PTS.qc;cc++}});if(cc===s.quiz.length)p+=PTS.qb}
+    const doneItems=s.challenge.items.filter((_,i)=>chk[`${si}-${i}`]).length;
+    p+=doneItems*PTS.ci;
+    if(doneItems>0&&doneItems===s.challenge.items.length)p+=PTS.cb;
+  });
+  return p;
+}
+
+function sessProgress(si){
+  const sdd=si===0?ST.s1:ST.s2, s=SESSIONS[si];
+  if(s.locked)return 0;
+  const ans=sdd.ans||{}, chk=sdd.chk||{};
+  let steps=s.quiz.length+s.challenge.items.length, done=0;
+  if(sdd.done)s.quiz.forEach((q,i)=>{if(ans[i]===q.a)done++});
+  s.challenge.items.forEach((_,i)=>{if(chk[`${si}-${i}`])done++});
+  return steps>0?Math.round(done/steps*100):0;
+}
+
+// ── CRM BACKEND (Zoho CRM via Anthropic API + MCP) ───────────────────────
+const LB_KEY='zia_pb_v3_lb';
+const MCP_URL='https://crm-data-metadata-mcp-server-918672549.zohomcp.com/mcp/e438bf30311395604c8ceb7f1df55d96/message';
+const CRM_ACCOUNT_ID='6704800000001022001'; // Zylker BR — parent das notas
+let syncTimer=null;
+
+function noteTitle(name){ return `PB_SCORE__${name}`; }
+
+// Salva pontuação + progresso no CRM (debounced 3s)
+function syncLB(){
+  if(!ST.am) return;
+  const pts=calcPts();
+  // Salva local imediatamente (UI responsiva)
+  try{const lb=JSON.parse(localStorage.getItem(LB_KEY)||'{}');lb[ST.am]={pts,ts:Date.now()};localStorage.setItem(LB_KEY,JSON.stringify(lb))}catch(e){}
+  save(); updateTopbar();
+  // Debounce CRM save
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(()=>crmSave(),3000);
+}
+
+async function crmSave(){
+  if(!ST.am) return;
+  const indicator=document.getElementById('syncIndicator');
+  if(indicator) indicator.style.display='block';
+  const payload=JSON.stringify({
+    pts:calcPts(),
+    s1:{ans:ST.s1.ans||{},done:ST.s1.done,chk:ST.s1.chk||{}},
+    s2:{ans:ST.s2.ans||{},done:ST.s2.done,chk:ST.s2.chk||{}},
+    ts:Date.now()
+  });
+  const name=ST.am;
+  const title=noteTitle(name);
+  try{
+    await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:500,
+        mcp_servers:[{type:'url',url:MCP_URL,name:'zoho-crm'}],
+        messages:[{role:'user',content:
+          `Zoho CRM MCP task — no explanation, just execute:\n`+
+          `1. COQL: select id from Notes where Note_Title = '${title}' limit 1\n`+
+          `2. If record found: update that Note with Note_Content = '${payload.replace(/'/g,"\\'")}'\n`+
+          `3. If no record found: create Note with Note_Title='${title}', Note_Content='${payload.replace(/'/g,"\\'")}', $se_module='Accounts', Parent_Id='${CRM_ACCOUNT_ID}'\n`+
+          `Reply only: ok`
+        }]
+      })
+    });
+  }catch(e){ console.warn('CRM sync failed',e); }
+  finally{ if(indicator) indicator.style.display='none'; }
+}
+
+// Carrega dados do usuário do CRM na inicialização
+async function crmLoadUser(name){
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:800,
+        mcp_servers:[{type:'url',url:MCP_URL,name:'zoho-crm'}],
+        messages:[{role:'user',content:
+          `Zoho CRM MCP — no explanation:\n`+
+          `COQL: select Note_Content from Notes where Note_Title = '${noteTitle(name)}' limit 1\n`+
+          `Return ONLY the Note_Content string value, or the word null if not found. Nothing else.`
+        }]
+      })
+    });
+    const data=await res.json();
+    const text=(data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('').trim();
+    if(text&&text!=='null'){
+      const parsed=JSON.parse(text);
+      if(parsed.s1){ST.s1=Object.assign({},ST.s1,parsed.s1)}
+      if(parsed.s2){ST.s2=Object.assign({},ST.s2,parsed.s2)}
+      save();
+    }
+  }catch(e){ console.warn('CRM load failed',e); }
+}
+
+// Carrega ranking completo do CRM
+async function crmGetLeaderboard(){
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1500,
+        mcp_servers:[{type:'url',url:MCP_URL,name:'zoho-crm'}],
+        messages:[{role:'user',content:
+          `Zoho CRM MCP — no explanation:\n`+
+          `COQL: select Note_Title, Note_Content from Notes where Note_Title like 'PB_SCORE__%' limit 50\n`+
+          `Return ONLY a JSON array. For each note, extract the name by removing the 'PB_SCORE__' prefix from Note_Title. Parse Note_Content as JSON to get pts.\n`+
+          `Format: [{"name":"AM Name","pts":120},...]\n`+
+          `Sort by pts descending. Return only the JSON array, nothing else.`
+        }]
+      })
+    });
+    const data=await res.json();
+    const text=(data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('').trim();
+    const clean=text.replace(/```json|```/g,'').trim();
+    const arr=JSON.parse(clean);
+    // Merge with localStorage cache
+    const lb=JSON.parse(localStorage.getItem(LB_KEY)||'{}');
+    arr.forEach(e=>{ lb[e.name]={pts:e.pts,ts:Date.now()} });
+    localStorage.setItem(LB_KEY,JSON.stringify(lb));
+    return arr.slice(0,10);
+  }catch(e){
+    console.warn('CRM LB failed, using localStorage',e);
+    return getLBLocal();
+  }
+}
+
+function getLBLocal(){
+  try{return Object.entries(JSON.parse(localStorage.getItem(LB_KEY)||'{}')).map(([n,d])=>({name:n,pts:d.pts})).sort((a,b)=>b.pts-a.pts).slice(0,10)}catch(e){return[]}
+}
+function getLB(){ return getLBLocal(); } // sync fallback usado no resto do código
+
+// ── TOPBAR ────────────────────────────────────────────────────────────────
+function updateTopbar(){
+  const col=ss().color;
+  document.getElementById('tbAcc').style.background=col;
+  document.getElementById('tbBrand').style.color=col;
+  if(ST.am){
+    const pts=calcPts(), rk=getRank(pts);
+    const pEl=document.getElementById('tbPts'); pEl.textContent=`${pts} pts`; pEl.style.display='block';
+    const rkEl=document.getElementById('tbRank'); rkEl.textContent=`${rk.emoji} ${rk.name}`; rkEl.style.color=rk.color; rkEl.style.display='block';
+    document.getElementById('tbAm').textContent=ST.am;
+  }
+}
+
+// ── LOGIN ─────────────────────────────────────────────────────────────────
+const li=document.getElementById('loginInput');
+li.addEventListener('input',()=>document.getElementById('loginBtn').disabled=li.value.trim().length<2);
+li.addEventListener('keydown',e=>{if(e.key==='Enter'&&li.value.trim().length>=2)doLogin()});
+document.getElementById('loginBtn').addEventListener('click',doLogin);
+
+async function doLogin(){
+  const name=li.value.trim();if(!name)return;
+  const btn=document.getElementById('loginBtn');
+  btn.disabled=true; btn.textContent='Carregando...';
+  ST.am=name;
+  // Tenta carregar progresso do CRM antes de mostrar o app
+  await crmLoadUser(name);
+  document.getElementById('loginOverlay').style.display='none';
+  document.getElementById('topNav').style.display='block';
+  btn.disabled=false; btn.textContent='Entrar →';
+  showView('playbook'); syncLB(); render();
+}
+
+// ── NAV ───────────────────────────────────────────────────────────────────
+document.querySelectorAll('.nav-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const v=btn.dataset.view;
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    // Sync accent color when switching to briefing (always blue)
+    document.getElementById('tbAcc').style.background=v==='briefing'?'var(--cyan)':ss().color;
+    document.getElementById('tbBrand').style.color=v==='briefing'?'var(--cyan)':ss().color;
+    showView(v);
+    if(v==='briefing')initCharts();
+  });
+});
+
+function showView(v){
+  ST.view=v;save();
+  document.getElementById('viewPlaybook').style.display=v==='playbook'?'block':'none';
+  document.getElementById('viewBriefing').style.display=v==='briefing'?'block':'none';
+}
+
+// ── PLAYBOOK RENDER ───────────────────────────────────────────────────────
+function render(){
+  updateTopbar();
+  renderSessions();
+  renderSubTabs();
+  renderContent();
+}
+
+function renderSessions(){
+  const g=document.getElementById('sessGrid');g.innerHTML='';
+  SESSIONS.forEach((s,i)=>{
+    const prog=sessProgress(i), active=ST.sess===i;
+    const d=document.createElement('div');
+    d.className='sess-btn'+(active?' active':'')+(s.locked?' locked':'');
+    d.style.setProperty('--sb-c',s.color);
+    d.innerHTML=`<div class="sb-week">${s.week}</div>
+      <div class="sb-title">${s.title}</div>
+      <div class="sb-sub">${s.sub}</div>
+      ${s.locked
+        ?'<div class="lock-badge">🔒 Em breve</div>'
+        :`<div class="sb-prog"><div class="sb-prog-lbl"><span>Progresso</span><span>${prog}%</span></div>
+           <div class="sb-prog-track"><div class="sb-prog-fill" style="width:${prog}%"></div></div></div>`}`;
+    if(!s.locked)d.onclick=()=>{ST.sess=i;ST.tab='conteudo';ST.exp=null;render()};
+    g.appendChild(d);
+  });
+}
+
+function renderSubTabs(){
+  const tabs=[['conteudo','📚 Conteúdo'],['quiz','🧠 Quiz'],['desafio','🎯 Desafio'],['rank','🏆 Ranking']];
+  const t=document.getElementById('subTabs');t.innerHTML='';
+  tabs.forEach(([id,lbl])=>{
+    const b=document.createElement('button');
+    b.className='tab-btn'+(ST.tab===id?' active':'');
+    b.textContent=lbl;
+    b.onclick=()=>{ST.tab=id;ST.exp=null;render()};
+    t.appendChild(b);
+  });
+}
+
+function renderContent(){
+  const c=document.getElementById('pbContent');
+  if(ST.tab==='conteudo') c.innerHTML=renderConteudo();
+  else if(ST.tab==='quiz') c.innerHTML=renderQuiz();
+  else if(ST.tab==='desafio') c.innerHTML=renderDesafio();
+  else if(ST.tab==='rank') c.innerHTML=renderRank();
+  bindEvents();
+  // Animate session progress bars
+  setTimeout(()=>document.querySelectorAll('.sb-prog-fill').forEach(el=>{const w=el.style.width;el.style.width='0';setTimeout(()=>el.style.width=w,50)}),50);
+}
+
+// ── CONTEÚDO ──────────────────────────────────────────────────────────────
+function renderConteudo(){
+  const s=ss();
+  if(s.locked)return`<div class="empty-state">🔒 Esta sessão será desbloqueada em breve.<br><span style="font-size:12px;color:var(--dim)">Continue praticando na Sessão 1 enquanto isso.</span></div>`;
+  let h=`<div class="sec-hdr"><div class="sec-bar" style="background:${s.color}"></div><div class="sec-title" style="color:${s.color}">${s.week} · Recursos</div><div class="sec-pill">${s.features.length} features</div></div>`;
+  s.features.forEach((f,i)=>{
+    const open=ST.exp===i;
+    const hl=HELP[f.name]?`<a class="feat-help" href="${HELP[f.name]}" target="_blank">↗ Help Oficial Zoho</a>`:'';
+    h+=`<div class="feat-card${open?' open':''}" style="--fc-c:${f.accent}" data-fi="${i}">
+      <div class="feat-header feat-toggle">
+        <div class="feat-dot" style="background:${f.accent}"></div>
+        <div class="feat-name">${f.name}${f.warn?'<span style="font-size:9px;color:var(--amber);margin-left:6px;font-weight:400">⚠ limitado em PT</span>':''}</div>
+        <div class="feat-plan">${f.plan}</div>
+        <div class="feat-chevron">▾</div>
+      </div>
+      ${open?`<div class="feat-body">
+        <div class="feat-section"><div class="feat-lbl">O que faz</div><div class="feat-text">${f.what}</div>${hl}</div>
+        <div class="feat-section"><div class="feat-lbl">Onde configurar</div><div class="feat-path">${f.path}</div></div>
+        <div class="feat-section"><div class="feat-lbl">Argumento de upsell</div><div class="feat-pitch">${f.pitch}</div></div>
+        <div class="feat-section"><div class="feat-lbl">Pontos-chave</div><div class="feat-pts">${f.points.map(p=>`<div class="feat-pt"><div class="feat-pt-dot"></div>${p}</div>`).join('')}</div></div>
+      </div>`:''}
+    </div>`;
+  });
+  return h;
+}
+
+// ── QUIZ ──────────────────────────────────────────────────────────────────
+function renderQuiz(){
+  const s=ss(),sdd=sd(),si=ST.sess;
+  if(s.locked)return`<div class="empty-state">🔒 Quiz disponível em breve.</div>`;
+  const ans=sdd.ans||{};
+  if(sdd.done){
+    const corr=s.quiz.filter((q,i)=>ans[i]===q.a).length,tot=s.quiz.length;
+    const pct=Math.round(corr/tot*100),pts=corr*PTS.qc+(corr===tot?PTS.qb:0);
+    return `<div class="quiz-result">
+      <div><div class="qr-score" style="color:${pct>=80?'var(--green)':pct>=50?'var(--amber)':'var(--red)'}">${pct}%</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:4px">${corr}/${tot} corretas</div>
+        <div class="qr-pts">+${pts} pts ganhos</div></div>
+      <div style="flex:1"><div style="font-size:15px;font-weight:700;margin-bottom:8px">${pct===100?'🏆 Perfeito!':pct>=80?'⚡ Muito bem!':pct>=50?'💡 Bom progresso!':'🌱 Continue praticando!'}</div>
+        <div style="font-size:13px;color:var(--muted)">Quiz finalizado. Você pode refazer a qualquer momento.</div>
+        <button onclick="resetQuiz(${si})" style="margin-top:14px;padding:8px 18px;border-radius:10px;border:1px solid var(--bd);background:var(--sf2);color:var(--muted);cursor:pointer;font-size:12px;font-family:'Inter',sans-serif;transition:all .2s">↺ Refazer quiz</button>
+      </div></div>`
+    +s.quiz.map((q,i)=>{const ch=ans[i],ok=ch===q.a;return`<div class="quiz-card" style="border-color:${ok?'rgba(16,185,129,.3)':'rgba(239,68,68,.2)'}">
+      <div class="qnum">Questão ${i+1}</div><div class="qtxt">${q.q}</div>
+      <div class="qopts">${q.opts.map((o,j)=>`<button class="qopt${j===q.a?' correct':j===ch&&!ok?' wrong':''}" disabled>${o}</button>`).join('')}</div>
+      <div class="qfb ${ok?'ok':'nok'}">${q.fb}</div></div>`;}).join('');
+  }
+  return s.quiz.map((q,i)=>{const ch=ans[i],dd=i in ans,ok=ch===q.a;
+    return`<div class="quiz-card"><div class="qnum">Questão ${i+1} de ${s.quiz.length}</div><div class="qtxt">${q.q}</div>
+      <div class="qopts">${q.opts.map((o,j)=>`<button class="qopt${dd?(j===q.a?' correct':j===ch&&!ok?' wrong':''):''}" ${dd?'disabled':''} onclick="ansQ(${si},${i},${j})">${o}</button>`).join('')}</div>
+      ${dd?`<div class="qfb ${ok?'ok':'nok'}">${q.fb}</div>`:''}</div>`;
+  }).join('')+`<div style="text-align:center;margin-top:8px">
+    <button onclick="submitQ(${si})" style="padding:12px 32px;border-radius:12px;border:none;background:${s.color};color:#fff;font-weight:700;cursor:pointer;font-size:14px;font-family:'Inter',sans-serif;transition:all .2s;opacity:${Object.keys(ans).length===s.quiz.length?1:.4}" ${Object.keys(ans).length<s.quiz.length?'disabled':''}>Finalizar Quiz →</button></div>`;
+}
+
+// ── DESAFIO ───────────────────────────────────────────────────────────────
+function renderDesafio(){
+  const s=ss(),sdd=sd(),si=ST.sess;
+  if(s.locked)return`<div class="empty-state">🔒 Desafio disponível em breve.</div>`;
+  const chk=sdd.chk||{};
+  const done=s.challenge.items.filter((_,i)=>chk[`${si}-${i}`]).length;
+  return`<div class="sec-hdr"><div class="sec-bar" style="background:${s.color}"></div>
+    <div class="sec-title" style="color:${s.color}">${s.challenge.title}</div>
+    <div class="sec-pill">${done}/${s.challenge.items.length} completos</div></div>
+  <div class="chall-desc">${s.challenge.desc}</div>
+  ${s.challenge.items.map((item,i)=>{const checked=!!chk[`${si}-${i}`];
+    return`<div class="chall-item${checked?' done':''}" onclick="toggleChk(${si},${i})">
+      <div class="chall-cb">${checked?'<svg width="12" height="12" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/></svg>':''}</div>
+      <div style="flex:1"><div class="chall-num">Etapa ${i+1}</div><div class="chall-txt">${item}</div></div>
+    </div>`;}).join('')}
+  <div class="bonus-card"><div class="bonus-lbl">⭐ Bônus</div><div class="bonus-txt">${s.challenge.bonus}</div></div>`;
+}
+
+// ── RANKING ───────────────────────────────────────────────────────────────
+function renderRank(){
+  const pts=calcPts(),rk=getRank(pts),next=getNext(pts);
+  const prog=next?Math.round((pts-rk.min)/(next.min-rk.min)*100):100;
+  const s1p=sessProgress(0), cId='rankC_'+Date.now();
+  const lb=getLB(),emojis=['🥇','🥈','🥉','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣','9️⃣','🔟'];
+  const cols=[A,B,'#cd7f32','#3a5068','#3a5068','#3a5068','#3a5068','#3a5068','#3a5068','#3a5068'];
+
+  let h=`<div class="my-card">
+    <div class="my-ava">${(ST.am||'?').charAt(0).toUpperCase()}</div>
+    <div style="flex:1"><div class="my-name">${ST.am||'Você'}</div>
+      <div class="my-rank-nm">${rk.emoji} ${rk.name}</div>
+      ${next?`<div class="my-next">Faltam ${next.min-pts} pts para ${next.emoji} ${next.name}</div>`:`<div class="my-next" style="color:var(--amber)">🏆 Nível máximo atingido!</div>`}
+    </div>
+    <div style="text-align:right"><div class="my-pts-big">${pts}</div><div class="my-pts-lbl">pontos</div></div>
+    <div class="my-progress">
+      <div class="my-prog-lbl"><span>${rk.min} pts — ${rk.name}</span><span>${next?next.min+' pts — '+next.name:'Máximo'}</span></div>
+      <div class="my-prog-track"><div class="my-prog-fill" style="width:${prog}%"></div></div>
+    </div>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-card" style="border-color:rgba(59,130,246,.2)"><div class="stat-val" style="color:var(--blue)">${pts}</div><div class="stat-lbl">Pontos totais</div></div>
+    <div class="stat-card" style="border-color:rgba(16,185,129,.2)"><div class="stat-val" style="color:var(--green)">${s1p}%</div><div class="stat-lbl">Progresso S1</div></div>
+    <div class="stat-card" style="border-color:rgba(6,182,212,.2)"><div class="stat-val" style="color:var(--cyan)">🔒</div><div class="stat-lbl">S2 em breve</div></div>
+  </div>
+  <div class="card" style="margin-bottom:22px">
+    <div class="ctitle">Pontuação por seção</div>
+    <div class="cw"><canvas id="${cId}"></canvas></div>
+  </div>
+  <div class="sec-hdr"><div class="sec-bar" style="background:var(--amber)"></div><div class="sec-title" style="color:var(--amber)">Ranking geral</div><div class="sec-pill" id="lbPill">carregando...</div></div>
+  <div id="lbEntries"><div style="text-align:center;padding:40px 20px;color:var(--muted);font-size:13px;display:flex;align-items:center;justify-content:center;gap:10px"><span style="animation:spin 1s linear infinite;display:inline-block">⟳</span> Buscando pontuações no Zoho CRM...</div></div>`;
+
+  // Carrega ranking do CRM de forma assíncrona sem bloquear o render
+  crmGetLeaderboard().then(lb=>{
+    const pill=document.getElementById('lbPill');
+    if(pill)pill.textContent=`${lb.length} participante${lb.length!==1?'s':''}`;
+    const container=document.getElementById('lbEntries');
+    if(!container)return;
+    if(!lb.length){
+      container.innerHTML=`<div class="empty-state">Nenhum participante ainda.<br><span style="font-size:12px;color:var(--dim)">Complete quizzes e desafios para aparecer aqui.</span></div>`;
+      return;
+    }
+    container.innerHTML=lb.map((e,i)=>{const me=e.name===ST.am,rk2=getRank(e.pts);
+      return`<div class="lb-card" style="--lb-c:${cols[i]||'#3a5068'};${me?'border-color:rgba(59,130,246,.3);background:rgba(59,130,246,.04)':''}">
+        <div class="lb-rank">${emojis[i]||i+1}</div>
+        <div class="lb-ava" style="background:linear-gradient(135deg,var(--sf2),var(--sf3))">${e.name.charAt(0).toUpperCase()}</div>
+        <div style="flex:1"><div class="lb-name">${e.name}${me?' <span style="font-size:10px;color:var(--blue)">(você)</span>':''}</div><div class="lb-rk-nm">${rk2.emoji} ${rk2.name}</div></div>
+        <div><div class="lb-pts" style="color:${cols[i]||'#3a5068'}">${e.pts}</div><div class="lb-pts-lbl">pts</div></div>
+      </div>`;}).join('');
+  });
+
+  // Render chart after DOM update
+  setTimeout(()=>{
+    const ctx=document.getElementById(cId);if(!ctx)return;
+    const ans0=ST.s1.ans||{},chk0=ST.s1.chk||{};
+    let q1=0;if(ST.s1.done)SESSIONS[0].quiz.forEach((q,i)=>{if(ans0[i]===q.a)q1+=PTS.qc});
+    const d1=SESSIONS[0].challenge.items.filter((_,i)=>chk0[`0-${i}`]).length*PTS.ci;
+    new Chart(ctx,{type:'bar',data:{
+      labels:['Quiz S1','Desafio S1','Quiz S2','Desafio S2'],
+      datasets:[{label:'Pontos',data:[q1,d1,0,0],backgroundColor:[B,C,G+'44',A+'44'],borderRadius:8,borderSkipped:false}]
+    },options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{backgroundColor:'#111e30',borderColor:'#1a2d45',borderWidth:1}},
+      scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'rgba(26,45,69,.4)'},ticks:{font:{size:10}}}}}});
+  },100);
+  return h;
+}
+
+// ── EVENTS ────────────────────────────────────────────────────────────────
+function bindEvents(){
+  document.querySelectorAll('.feat-toggle').forEach(el=>{
+    el.onclick=()=>{const i=parseInt(el.closest('.feat-card').dataset.fi);ST.exp=ST.exp===i?null:i;render()};
+  });
+}
+function ansQ(si,qi,oi){const sdd=si===0?ST.s1:ST.s2;if(sdd.done||(qi in (sdd.ans||{})))return;(sdd.ans=sdd.ans||{})[qi]=oi;save();render()}
+function submitQ(si){const sdd=si===0?ST.s1:ST.s2,s=SESSIONS[si];if(Object.keys(sdd.ans||{}).length<s.quiz.length)return;sdd.done=true;syncLB();render()}
+function resetQuiz(si){const sdd=si===0?ST.s1:ST.s2;sdd.ans={};sdd.done=false;save();render()}
+function toggleChk(si,i){const sdd=si===0?ST.s1:ST.s2,k=`${si}-${i}`;(sdd.chk=sdd.chk||{})[k]=!sdd.chk[k];syncLB();render()}
+
+// ── BRIEFING CHARTS ───────────────────────────────────────────────────────
+let chartsReady=false;
+function initCharts(){
+  if(chartsReady)return;chartsReady=true;
+  setTimeout(()=>{
+    // Revenue line
+    const rCtx=document.getElementById('revChart').getContext('2d');
+    const rG=rCtx.createLinearGradient(0,0,0,220);rG.addColorStop(0,'rgba(59,130,246,.35)');rG.addColorStop(1,'rgba(59,130,246,0)');
+    new Chart(rCtx,{type:'line',data:{
+      labels:['Ago/25','Set/25','Out/25','Nov/25','Dez/25','Jan/26','Fev/26','Mar/26'],
+      datasets:[{label:'Receita',data:[475000,1378000,0,0,0,112000,0,0],borderColor:B,backgroundColor:rG,borderWidth:2.5,fill:true,tension:0.45,pointBackgroundColor:B,pointRadius:5,pointHoverRadius:9,pointBorderColor:'#060d1b',pointBorderWidth:2}]
+    },options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{display:false},tooltip:{backgroundColor:'#111e30',borderColor:'#1a2d45',borderWidth:1,callbacks:{label:c=>`R$ ${c.raw.toLocaleString('pt-BR')}`}}},
+      scales:{x:{grid:{color:'rgba(26,45,69,.4)'},ticks:{font:{size:10}}},y:{grid:{color:'rgba(26,45,69,.4)'},ticks:{font:{size:10},callback:v=>v>=1e6?`R$${(v/1e6).toFixed(1)}M`:v>=1e3?`R$${(v/1e3).toFixed(0)}k`:`R$${v}`}}}}});
+
+    // Donut
+    new Chart(document.getElementById('donutChart'),{type:'doughnut',data:{
+      labels:['Gestão oport.','Prop. comercial','Prop. técnica','Negociação','Qualificação','Implantação'],
+      datasets:[{data:[250000,372000,170000,30000,71000,67000],backgroundColor:[A,B,P,R,C,G],borderColor:'#0d1625',borderWidth:3,hoverOffset:12}]
+    },options:{responsive:true,maintainAspectRatio:false,cutout:'62%',
+      plugins:{legend:{position:'right',labels:{boxWidth:10,padding:11,font:{size:10}}},tooltip:{backgroundColor:'#111e30',borderColor:'#1a2d45',borderWidth:1,callbacks:{label:c=>`R$ ${c.raw.toLocaleString('pt-BR')}`}}}}});
+
+    // Funnel
+    const stages=[
+      {l:'Qualificação',     n:4, v:71000,  c:C, p:100},
+      {l:'Gestão de Oport.', n:2, v:250000, c:A, p:85},
+      {l:'Proposta técnica', n:1, v:170000, c:P, p:68},
+      {l:'Prop. comercial',  n:4, v:372000, c:B, p:56},
+      {l:'Negociação',       n:3, v:30000,  c:R, p:42},
+      {l:'Em implantação',   n:5, v:67000,  c:G, p:32},
+      {l:'Fechado ganho ✅', n:16,v:1858000,c:G, p:100},
+    ];
+    const fw=document.getElementById('funnelWrap');
+    stages.forEach(s=>{
+      const d=document.createElement('div');d.className='frow';
+      d.innerHTML=`<div class="flabel">${s.l}</div>
+        <div class="fbarwrap"><div class="fbar" style="width:0;background:${s.c}20;border:1px solid ${s.c}44;color:${s.c}" data-p="${s.p}">${s.n} deal${s.n!==1?'s':''}</div></div>
+        <div class="fmeta"><div class="fcount">${s.n}</div><div class="fval">${s.v>0?'R$ '+s.v.toLocaleString('pt-BR'):'—'}</div></div>`;
+      fw.appendChild(d);
+    });
+    setTimeout(()=>document.querySelectorAll('.fbar[data-p]').forEach(el=>{el.style.transition='width .9s cubic-bezier(.34,1,.64,1)';el.style.width=el.getAttribute('data-p')+'%'}),100);
+
+    // Owner bar
+    new Chart(document.getElementById('ownerChart'),{type:'bar',data:{
+      labels:['Anderson Ferreira','Bruno Lutz','Artur'],
+      datasets:[{label:'Receita',data:[1746000,112000,0],backgroundColor:[A,B,C],borderRadius:10,borderSkipped:false,hoverBackgroundColor:[`${A}cc`,`${B}cc`,`${C}cc`]}]
+    },options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{backgroundColor:'#111e30',borderColor:'#1a2d45',borderWidth:1,callbacks:{label:c=>`R$ ${c.raw.toLocaleString('pt-BR')}`}}},
+      scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'rgba(26,45,69,.4)'},ticks:{font:{size:10},callback:v=>v>=1e6?`R$${(v/1e6).toFixed(1)}M`:v>=1e3?`R$${(v/1e3).toFixed(0)}k`:v}}}}});
+
+    // Radar
+    new Chart(document.getElementById('radarChart'),{type:'radar',data:{
+      labels:['Receita','Volume','Ticket médio','Pipeline','Atividade'],
+      datasets:[
+        {label:'Anderson',data:[100,50,100,45,70],borderColor:A,backgroundColor:`${A}22`,borderWidth:2,pointBackgroundColor:A,pointRadius:4},
+        {label:'Bruno',data:[6,50,7,100,60],borderColor:B,backgroundColor:`${B}22`,borderWidth:2,pointBackgroundColor:B,pointRadius:4},
+        {label:'Artur',data:[0,0,0,0,15],borderColor:C,backgroundColor:`${C}11`,borderWidth:1.5,pointBackgroundColor:C,pointRadius:3,borderDash:[4,4]},
+      ]
+    },options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{boxWidth:10,padding:10,font:{size:10}}},tooltip:{backgroundColor:'#111e30',borderColor:'#1a2d45',borderWidth:1}},
+      scales:{r:{grid:{color:'rgba(26,45,69,.5)'},ticks:{display:false},pointLabels:{font:{size:10},color:'#7a93b3'},angleLines:{color:'rgba(26,45,69,.5)'},min:0,max:100}}}});
+
+    // Performers fill
+    setTimeout(()=>document.querySelectorAll('.pfill[data-w]').forEach(el=>el.style.width=el.getAttribute('data-w')+'%'),300);
+  },150);
+}
+
+// ── BOOT ──────────────────────────────────────────────────────────────────
+load();
+if(ST.am){
+  document.getElementById('loginOverlay').style.display='none';
+  document.getElementById('topNav').style.display='block';
+  showView(ST.view||'playbook');
+  if((ST.view||'playbook')==='briefing')initCharts();
+  // Carrega progresso atualizado do CRM em background (não bloqueia)
+  crmLoadUser(ST.am).then(()=>{ syncLB(); render(); });
+  render(); // Renderiza imediatamente com dados locais
+}
+</script>
+</body>
+</html>
