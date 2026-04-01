@@ -583,117 +583,79 @@ function sessProgress(si){
   return steps>0?Math.round(done/steps*100):0;
 }
 
-// ── CRM BACKEND (Zoho CRM via Anthropic API + MCP) ───────────────────────
+// ── SUPABASE BACKEND ──────────────────────────────────────────────────────
 const LB_KEY='zia_pb_v3_lb';
-const MCP_URL='https://crm-data-metadata-mcp-server-918672549.zohomcp.com/mcp/e438bf30311395604c8ceb7f1df55d96/message';
-const CRM_ACCOUNT_ID='6704800000001022001'; // Zylker BR — parent das notas
+const SB_URL='https://puxsoxynzrovymeqbful.supabase.co';
+const SB_KEY='sb_publishable_Imw4o_1xXFkIF7FWMBgicA_ck4q0mPz';
+const SB_HEADERS={'Content-Type':'application/json','apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY};
 let syncTimer=null;
 
-function noteTitle(name){ return `PB_SCORE__${name}`; }
-
-// Salva pontuação + progresso no CRM (debounced 3s)
+// Salva local + agenda sync no Supabase (debounced 3s)
 function syncLB(){
   if(!ST.am) return;
   const pts=calcPts();
-  // Salva local imediatamente (UI responsiva)
   try{const lb=JSON.parse(localStorage.getItem(LB_KEY)||'{}');lb[ST.am]={pts,ts:Date.now()};localStorage.setItem(LB_KEY,JSON.stringify(lb))}catch(e){}
   save(); updateTopbar();
-  // Debounce CRM save
   clearTimeout(syncTimer);
-  syncTimer=setTimeout(()=>crmSave(),3000);
+  syncTimer=setTimeout(()=>sbSave(),3000);
 }
 
-async function crmSave(){
+// Grava/atualiza registro no Supabase
+async function sbSave(){
   if(!ST.am) return;
-  const indicator=document.getElementById('syncIndicator');
-  if(indicator) indicator.style.display='block';
-  const payload=JSON.stringify({
-    pts:calcPts(),
-    s1:{ans:ST.s1.ans||{},done:ST.s1.done,chk:ST.s1.chk||{}},
-    s2:{ans:ST.s2.ans||{},done:ST.s2.done,chk:ST.s2.chk||{}},
-    ts:Date.now()
-  });
-  const name=ST.am;
-  const title=noteTitle(name);
+  const ind=document.getElementById('syncIndicator');
+  if(ind) ind.style.display='block';
   try{
-    await fetch('https://api.anthropic.com/v1/messages',{
+    await fetch(`${SB_URL}/rest/v1/playbook_scores`,{
       method:'POST',
-      headers:{'Content-Type':'application/json'},
+      headers:{...SB_HEADERS,'Prefer':'resolution=merge-duplicates'},
       body:JSON.stringify({
-        model:'claude-sonnet-4-20250514',
-        max_tokens:500,
-        mcp_servers:[{type:'url',url:MCP_URL,name:'zoho-crm'}],
-        messages:[{role:'user',content:
-          `Zoho CRM MCP task — no explanation, just execute:\n`+
-          `1. COQL: select id from Notes where Note_Title = '${title}' limit 1\n`+
-          `2. If record found: update that Note with Note_Content = '${payload.replace(/'/g,"\\'")}'\n`+
-          `3. If no record found: create Note with Note_Title='${title}', Note_Content='${payload.replace(/'/g,"\\'")}', $se_module='Accounts', Parent_Id='${CRM_ACCOUNT_ID}'\n`+
-          `Reply only: ok`
-        }]
+        am_name: ST.am,
+        pts: calcPts(),
+        s1: {ans:ST.s1.ans||{},done:ST.s1.done,chk:ST.s1.chk||{}},
+        s2: {ans:ST.s2.ans||{},done:ST.s2.done,chk:ST.s2.chk||{}},
+        updated_at: new Date().toISOString()
       })
     });
-  }catch(e){ console.warn('CRM sync failed',e); }
-  finally{ if(indicator) indicator.style.display='none'; }
+  }catch(e){ console.warn('Supabase save failed',e); }
+  finally{ if(ind) ind.style.display='none'; }
 }
 
-// Carrega dados do usuário do CRM na inicialização
+// Carrega progresso do AM do Supabase
 async function crmLoadUser(name){
   try{
-    const res=await fetch('https://api.anthropic.com/v1/messages',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({
-        model:'claude-sonnet-4-20250514',
-        max_tokens:800,
-        mcp_servers:[{type:'url',url:MCP_URL,name:'zoho-crm'}],
-        messages:[{role:'user',content:
-          `Zoho CRM MCP — no explanation:\n`+
-          `COQL: select Note_Content from Notes where Note_Title = '${noteTitle(name)}' limit 1\n`+
-          `Return ONLY the Note_Content string value, or the word null if not found. Nothing else.`
-        }]
-      })
-    });
+    const res=await fetch(
+      `${SB_URL}/rest/v1/playbook_scores?am_name=eq.${encodeURIComponent(name)}&select=s1,s2,pts`,
+      {headers:SB_HEADERS}
+    );
     const data=await res.json();
-    const text=(data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('').trim();
-    if(text&&text!=='null'){
-      const parsed=JSON.parse(text);
-      if(parsed.s1){ST.s1=Object.assign({},ST.s1,parsed.s1)}
-      if(parsed.s2){ST.s2=Object.assign({},ST.s2,parsed.s2)}
+    if(data&&data.length>0){
+      const row=data[0];
+      if(row.s1) ST.s1=Object.assign({},ST.s1,row.s1);
+      if(row.s2) ST.s2=Object.assign({},ST.s2,row.s2);
+      // Atualiza cache local
+      try{const lb=JSON.parse(localStorage.getItem(LB_KEY)||'{}');lb[name]={pts:row.pts,ts:Date.now()};localStorage.setItem(LB_KEY,JSON.stringify(lb))}catch(e){}
       save();
     }
-  }catch(e){ console.warn('CRM load failed',e); }
+  }catch(e){ console.warn('Supabase load failed',e); }
 }
 
-// Carrega ranking completo do CRM
+// Carrega ranking completo do Supabase
 async function crmGetLeaderboard(){
   try{
-    const res=await fetch('https://api.anthropic.com/v1/messages',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({
-        model:'claude-sonnet-4-20250514',
-        max_tokens:1500,
-        mcp_servers:[{type:'url',url:MCP_URL,name:'zoho-crm'}],
-        messages:[{role:'user',content:
-          `Zoho CRM MCP — no explanation:\n`+
-          `COQL: select Note_Title, Note_Content from Notes where Note_Title like 'PB_SCORE__%' limit 50\n`+
-          `Return ONLY a JSON array. For each note, extract the name by removing the 'PB_SCORE__' prefix from Note_Title. Parse Note_Content as JSON to get pts.\n`+
-          `Format: [{"name":"AM Name","pts":120},...]\n`+
-          `Sort by pts descending. Return only the JSON array, nothing else.`
-        }]
-      })
-    });
+    const res=await fetch(
+      `${SB_URL}/rest/v1/playbook_scores?select=am_name,pts&order=pts.desc&limit=10`,
+      {headers:SB_HEADERS}
+    );
     const data=await res.json();
-    const text=(data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('').trim();
-    const clean=text.replace(/```json|```/g,'').trim();
-    const arr=JSON.parse(clean);
-    // Merge with localStorage cache
+    if(!Array.isArray(data)||!data.length) return getLBLocal();
+    // Atualiza cache local
     const lb=JSON.parse(localStorage.getItem(LB_KEY)||'{}');
-    arr.forEach(e=>{ lb[e.name]={pts:e.pts,ts:Date.now()} });
+    data.forEach(r=>{ lb[r.am_name]={pts:r.pts,ts:Date.now()} });
     localStorage.setItem(LB_KEY,JSON.stringify(lb));
-    return arr.slice(0,10);
+    return data.map(r=>({name:r.am_name,pts:r.pts}));
   }catch(e){
-    console.warn('CRM LB failed, using localStorage',e);
+    console.warn('Supabase LB failed, using localStorage',e);
     return getLBLocal();
   }
 }
@@ -701,7 +663,7 @@ async function crmGetLeaderboard(){
 function getLBLocal(){
   try{return Object.entries(JSON.parse(localStorage.getItem(LB_KEY)||'{}')).map(([n,d])=>({name:n,pts:d.pts})).sort((a,b)=>b.pts-a.pts).slice(0,10)}catch(e){return[]}
 }
-function getLB(){ return getLBLocal(); } // sync fallback usado no resto do código
+function getLB(){ return getLBLocal(); }
 
 // ── TOPBAR ────────────────────────────────────────────────────────────────
 function updateTopbar(){
@@ -1022,6 +984,10 @@ function initCharts(){
     setTimeout(()=>document.querySelectorAll('.pfill[data-w]').forEach(el=>el.style.width=el.getAttribute('data-w')+'%'),300);
   },150);
 }
+
+// ── KEEP-ALIVE (evita o Render adormecer) ────────────────────────────────
+// Faz um ping na própria página a cada 10 minutos
+setInterval(()=>{ try{ fetch(location.href,{method:'HEAD',cache:'no-store'}) }catch(e){} }, 10*60*1000);
 
 // ── BOOT ──────────────────────────────────────────────────────────────────
 load();
